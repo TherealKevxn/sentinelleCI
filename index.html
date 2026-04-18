@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelleCI — Signalement citoyen sur blockchain</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #378add;
+      --blue-light: #85b7eb;
+      --blue-dark: #185fa5;
+      --blue-bg: #e6f1fb;
+      --green-bg: #eaf3de;
+      --green-text: #3b6d11;
+      --teal-bg: #e1f5ee;
+      --teal-text: #0f6e56;
+      --amber-bg: #faeeda;
+      --amber-text: #854f0b;
+      --pink-bg: #fbeaf0;
+      --pink-text: #993556;
+      --red-accent: #e24b4a;
+      --dark-bg: #0a1628;
+      --dark-mid: #0f2340;
+      --dark-surface: #0d2035;
+      --dark-border: rgba(55,138,221,0.2);
+      --text-muted: #8ba5c5;
+      --text-dim: #5a7a9a;
+      --text-dimmer: #3a5a7a;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: #1a1a1a;
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,22,40,0.95);
+      backdrop-filter: blur(8px);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid var(--dark-border);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-mid) 60%, #091e3a 100%);
+      padding: 96px 40px 104px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      border: 1px solid rgba(55,138,221,0.12);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -120px; left: -60px;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      border: 1px solid rgba(55,138,221,0.08);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(55,138,221,0.15);
+      border: 0.5px solid rgba(55,138,221,0.4);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--blue-light);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(42px, 7vw, 72px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .hero h1 span { color: var(--blue); }
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #2a72c3; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--blue-light);
+      border: 1px solid rgba(55,138,221,0.4);
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--blue); color: #fff; }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #111f30;
+    }
+    .stat-item {
+      padding: 36px 28px;
+      text-align: center;
+      border-right: 0.5px solid rgba(255,255,255,0.06);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 72px 40px; }
+    section.alt { background: #f7f8fa; }
+    section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #0f1923;
+    }
+    .sub {
+      font-size: 16px;
+      color: #5a6a7a;
+      max-width: 540px;
+      margin-bottom: 48px;
+      line-height: 1.7;
+    }
+
+    /* ── PROBLEMS ── */
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .prob-card {
+      background: #fff;
+      border: 0.5px solid #e0e4ea;
+      border-left: 3px solid var(--red-accent);
+      border-radius: 12px;
+      padding: 24px 20px;
+      transition: box-shadow 0.2s;
+    }
+    .prob-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+    .prob-icon { font-size: 24px; margin-bottom: 12px; }
+    .prob-card h4 { font-size: 15px; font-weight: 500; margin-bottom: 8px; color: #0f1923; }
+    .prob-card p { font-size: 13px; color: #6a7a8a; line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0;
+      border: 0.5px solid #e0e4ea;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .flow-step {
+      padding: 32px 24px;
+      background: #fff;
+      border-right: 0.5px solid #e0e4ea;
+      text-align: center;
+      position: relative;
+    }
+    .flow-step:last-child { border-right: none; }
+    .step-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--blue-bg);
+      color: var(--blue-dark);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .step-icon { font-size: 26px; margin-bottom: 14px; }
+    .flow-step h3 { font-size: 14px; font-weight: 500; color: #0f1923; margin-bottom: 8px; }
+    .flow-step p { font-size: 12px; color: #6a7a8a; line-height: 1.6; }
+    .arrow-connector {
+      position: absolute;
+      right: -10px; top: 50%;
+      transform: translateY(-50%);
+      width: 18px; height: 18px;
+      background: #fff;
+      border-top: 0.5px solid #e0e4ea;
+      border-right: 0.5px solid #e0e4ea;
+      transform: translateY(-50%) rotate(45deg);
+      z-index: 2;
+    }
+    .flow-step:last-child .arrow-connector { display: none; }
+
+    /* ── BLOCKCHAIN ── */
+    .blockchain-section {
+      background: var(--dark-bg);
+      padding: 72px 40px;
+      text-align: center;
+    }
+    .blockchain-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .blockchain-section > p {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+    }
+    .bc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .bc-card {
+      background: rgba(55,138,221,0.08);
+      border: 0.5px solid rgba(55,138,221,0.25);
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: left;
+    }
+    .bc-card h4 { font-size: 14px; font-weight: 500; color: var(--blue-light); margin-bottom: 8px; }
+    .bc-card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+    /* ── USERS ── */
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .user-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: #fff;
+      border: 0.5px solid #e0e4ea;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .avatar {
+      width: 42px; height: 42px; min-width: 42px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500;
+    }
+    .user-info h4 { font-size: 14px; font-weight: 500; color: #0f1923; margin-bottom: 5px; }
+    .user-info p { font-size: 13px; color: #6a7a8a; line-height: 1.5; }
+
+    /* ── ODD ── */
+    .odd-section { background: #f7f8fa; text-align: center; padding: 72px 40px; }
+    .odd-section h2 { margin-bottom: 12px; }
+    .odds-tags { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
+    .odd-tag {
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .impact-box {
+      background: #fff;
+      border: 0.5px solid #e0e4ea;
+      border-radius: 14px;
+      padding: 36px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .impact-box p {
+      font-size: 16px;
+      color: #5a6a7a;
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark-bg);
+      padding: 48px 40px;
+      text-align: center;
+      border-top: 0.5px solid var(--dark-border);
+    }
+    footer p { font-size: 13px; color: var(--text-dimmer); margin-bottom: 4px; }
+    footer strong { color: var(--blue-light); }
+    footer .footer-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    footer .footer-logo span { color: var(--blue); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 64px 20px 72px; }
+      section { padding: 56px 20px; }
+      .stats-bar { grid-template-columns: 1fr; }
+      .stat-item { border-right: none; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step { border-right: none; border-bottom: 0.5px solid #e0e4ea; }
+      .arrow-connector { display: none; }
+      .blockchain-section { padding: 56px 20px; }
+      footer { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">Sentinel<span>leCI</span></a>
+    <div class="nav-links">
+      <a href="#probleme">Problème</a>
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#blockchain">Blockchain</a>
+      <a href="#utilisateurs">Pour qui</a>
+    </div>
+    <a href="#fonctionnement" class="nav-cta">Voir la démo</a>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge"><span class="badge-dot"></span> MIABE Hackathon 2026 · CI-02</div>
+    <h1>Sentinel<span>leCI</span></h1>
+    <p>La première plateforme citoyenne de signalement d'infrastructure publique enregistrée sur blockchain. Chaque problème visible. Chaque réponse traçable.</p>
+    <div class="hero-ctas">
+      <a href="#fonctionnement" class="btn-primary">Découvrir la solution</a>
+      <a href="#blockchain" class="btn-secondary">Pourquoi la blockchain ?</a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">&lt; 5%</div>
+      <div class="stat-label">des communes avec un système de signalement</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">78%</div>
+      <div class="stat-label">des citoyens ne savent pas à qui signaler</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">+30%</div>
+      <div class="stat-label">de coût supplémentaire dû aux routes dégradées</div>
+    </div>
+  </div>
+
+  <!-- PROBLÈMES -->
+  <section id="probleme">
+    <h2>Des problèmes réels, sans solution officielle</h2>
+    <p class="sub">Chaque jour, des ivoiriens font face à des infrastructures dégradées sans aucun moyen de les signaler ni de suivre leur résolution.</p>
+    <div class="problems-grid">
+      <div class="prob-card">
+        <div class="prob-icon">🛣️</div>
+        <h4>Routes défoncées</h4>
+        <p>Des nids-de-poule non réparés depuis des années, augmentant les coûts de transport et d'entretien des véhicules de 30% en moyenne.</p>
+      </div>
+      <div class="prob-card">
+        <div class="prob-icon">💡</div>
+        <h4>Éclairage hors service</h4>
+        <p>Des quartiers entiers d'Abidjan et Bouaké sans éclairage public, créant un risque sécuritaire pour les habitants.</p>
+      </div>
+      <div class="prob-card">
+        <div class="prob-icon">🚰</div>
+        <h4>Eau non potable</h4>
+        <p>Des pannes d'adduction d'eau non résolues causent des maladies hydriques touchant des milliers de personnes chaque année.</p>
+      </div>
+      <div class="prob-card">
+        <div class="prob-icon">🏫</div>
+        <h4>Écoles dégradées</h4>
+        <p>Des établissements sans toiture ni équipements fonctionnels, impactant durablement les conditions d'apprentissage.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FONCTIONNEMENT -->
+  <section class="alt" id="fonctionnement">
+    <h2>Comment ça fonctionne ?</h2>
+    <p class="sub">Un processus simple, transparent et permanent — du signalement à la résolution, tout est visible publiquement.</p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-icon">📍</div>
+        <div class="step-num">1</div>
+        <h3>Citoyen signale</h3>
+        <p>Photo + localisation GPS + type de problème depuis n'importe quel téléphone</p>
+        <div class="arrow-connector"></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon">⛓️</div>
+        <div class="step-num">2</div>
+        <h3>Enregistrement blockchain</h3>
+        <p>Signalement permanent, non modifiable, horodaté et public</p>
+        <div class="arrow-connector"></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon">🏛️</div>
+        <div class="step-num">3</div>
+        <h3>Commune agit</h3>
+        <p>Prise en charge officielle visible par tous les citoyens</p>
+        <div class="arrow-connector"></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon">✅</div>
+        <div class="step-num">4</div>
+        <h3>Résolution tracée</h3>
+        <p>Délai, statut et preuve de résolution consultables par tous</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCKCHAIN -->
+  <div class="blockchain-section" id="blockchain">
+    <h2>Pourquoi la blockchain ?</h2>
+    <p>Un signalement sur blockchain ne peut pas disparaître, ni être classé sans suite discrètement. Il est public, permanent et vérifiable. La commune qui répond — ou qui ignore — est visible de tous.</p>
+    <div class="bc-grid">
+      <div class="bc-card">
+        <h4>Immuabilité</h4>
+        <p>Aucune commune ne peut supprimer ou modifier un signalement une fois enregistré</p>
+      </div>
+      <div class="bc-card">
+        <h4>Transparence</h4>
+        <p>Chaque action est publique et vérifiable par n'importe quel citoyen, journaliste ou partenaire</p>
+      </div>
+      <div class="bc-card">
+        <h4>Responsabilisation</h4>
+        <p>La pression publique permanente oblige les institutions à rendre des comptes</p>
+      </div>
+      <div class="bc-card">
+        <h4>Confiance</h4>
+        <p>Les données ne dépendent d'aucune entité centrale — elles appartiennent aux citoyens</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- UTILISATEURS -->
+  <section id="utilisateurs">
+    <h2>Pour qui ?</h2>
+    <p class="sub">SentinelleCI s'adresse à tous ceux qui vivent ou gèrent les services publics locaux en Côte d'Ivoire.</p>
+    <div class="users-grid">
+      <div class="user-card">
+        <div class="avatar" style="background: var(--blue-bg); color: var(--blue-dark);">CI</div>
+        <div class="user-info">
+          <h4>Citoyens</h4>
+          <p>Toute personne avec un téléphone peut signaler un problème depuis son quartier</p>
+        </div>
+      </div>
+      <div class="user-card">
+        <div class="avatar" style="background: var(--green-bg); color: var(--green-text);">CM</div>
+        <div class="user-info">
+          <h4>Communes</h4>
+          <p>Maires et services techniques qui prennent en charge et résolvent les signalements</p>
+        </div>
+      </div>
+      <div class="user-card">
+        <div class="avatar" style="background: var(--amber-bg); color: var(--amber-text);">JO</div>
+        <div class="user-info">
+          <h4>Journalistes & OSC</h4>
+          <p>Accès aux données publiques pour couvrir la qualité des services locaux</p>
+        </div>
+      </div>
+      <div class="user-card">
+        <div class="avatar" style="background: var(--pink-bg); color: var(--pink-text);">BD</div>
+        <div class="user-info">
+          <h4>Bailleurs & partenaires</h4>
+          <p>Mesure objective et vérifiable de la qualité de gouvernance locale</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ODD -->
+  <section class="odd-section">
+    <h2>Aligné avec les ODD</h2>
+    <p class="sub" style="margin: 0 auto 32px;">Le projet contribue directement aux objectifs de développement durable des Nations Unies.</p>
+    <div class="odds-tags">
+      <span class="odd-tag" style="background: var(--blue-bg); color: var(--blue-dark);">ODD 11 — Villes durables</span>
+      <span class="odd-tag" style="background: var(--green-bg); color: var(--green-text);">ODD 16 — Institutions efficaces</span>
+      <span class="odd-tag" style="background: var(--teal-bg); color: var(--teal-text);">ODD 3 — Bonne santé</span>
+    </div>
+    <div class="impact-box">
+      <p>Un système transparent presse les communes à résoudre les problèmes visibles publiquement. Les délais de résolution diminuent, la qualité des services publics s'améliore et la confiance citoyenne augmente.</p>
+      <a href="#fonctionnement" class="btn-primary">Voir comment ça fonctionne</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Sentinel<span>leCI</span></div>
+    <p><strong>PROJET CI-02</strong> · MIABE Hackathon 2026</p>
+    <p>Gouvernance locale & Transparence budgétaire · D08</p>
+    <p style="margin-top: 12px;">ODD 11 · ODD 16 · ODD 3</p>
+    <p style="margin-top: 16px;">Propulsé par <strong>Darollo Technologies Corporation</strong></p>
+  </footer>
+
+</body>
+</html>
